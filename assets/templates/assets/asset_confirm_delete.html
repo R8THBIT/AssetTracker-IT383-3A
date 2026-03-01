@@ -1,0 +1,35 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<div class="d-flex justify-content-center align-items-center w-100" style="min-height: 80vh;">
+    
+    <div class="card rounded-4 shadow-sm" style="width: 100%; max-width: 650px; border: none;">
+        
+        <div class="card-header text-center border-0 rounded-top-4 py-4" style="background-color: #b0b5c1;">
+            <h2 class="fw-bold mb-0" style="color: #4a5568; letter-spacing: 1px;">DELETE ASSET</h2>
+        </div>
+
+        <div class="card-body p-4 p-md-5 d-flex flex-column align-items-center">
+            
+            <div class="bg-danger bg-opacity-25 rounded-4 w-100 d-flex justify-content-center align-items-center text-center p-5 mb-4" style="min-height: 200px;">
+                <p class="text-danger fw-bold fs-5 mb-0">
+                    Are you sure you want to delete the asset "<strong>{{ object.name }}</strong>"?<br><br>
+                    This action cannot be undone.
+                </p>
+            </div>
+
+            <form method="post" class="d-flex justify-content-center gap-4 w-100">
+                {% csrf_token %}
+                {{ form.as_p }} <button type="submit" class="btn btn-danger rounded-pill px-4 py-2 fs-5 fw-bold" style="background-color: #cd5c5c; border: none;">
+                    CONFIRM DELETE
+                </button>
+                
+                <a href="{{ return_url }}" class="btn btn-secondary rounded-pill px-5 py-2 fs-5 fw-bold" style="background-color: #4a5568; border: none;">
+                    CANCEL
+                </a>
+            </form>
+            
+        </div>
+    </div>
+</div>
+{% endblock %}

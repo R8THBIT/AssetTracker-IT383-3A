@@ -1,0 +1,140 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<style>
+    .auth-card {
+        max-width: 500px; 
+        width: 100%;
+        background-color: #f3f4f6; 
+        border-radius: 1rem;
+        box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+        overflow: hidden;
+    }
+    
+    .auth-header {
+        background-color: #cbd5e1; 
+        padding: 1.5rem;
+        text-align: center;
+    }
+    
+    .auth-header h2 {
+        color: #475569;
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: 0.5px;
+    }
+    
+    .auth-body {
+        padding: 2.5rem;
+    }
+    
+    .form-group {
+        margin-bottom: 1.25rem;
+    }
+    
+    .form-group label {
+        display: block;
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: #64748b; 
+        text-transform: uppercase;
+        margin-bottom: 0.25rem;
+    }
+    
+    .form-group input, 
+    .form-group select {
+        width: 100%;
+        padding: 0.5rem 0.75rem;
+        border: 2px solid #94a3b8;  
+        border-radius: 0.25rem;
+        background-color: transparent;
+        font-size: 1rem;
+        color: #334155;
+        box-sizing: border-box;
+    }
+
+        
+    .form-group select {
+        -webkit-appearance: none;
+        -moz-appearance: none;
+        appearance: none;
+        background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23475569' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+        background-repeat: no-repeat;
+        background-position: right 0.75rem center;
+        background-size: 1.2em;
+        padding-right: 2.5rem;
+    }
+    
+    .form-group input:focus, 
+    .form-group select:focus {
+        outline: none;
+        border-color: #475569;
+    }
+
+    .btn-slate {
+        background-color: #475569;
+        color: white;
+        border: none;
+    }
+    
+    .btn-slate:hover {
+        background-color: #334155;
+        color: white;
+    }
+    
+    .btn-danger-custom {
+        background-color: #d9534f;
+        color: white;
+        border: none;
+    }
+
+    .btn-danger-custom:hover {
+        background-color: #c9302c;
+        color: white;
+    }
+    
+    .action-btns .btn {
+        border-radius: 2rem; 
+        padding: 0.5rem 2rem;
+        font-weight: 600;
+        font-size: 1.1rem;
+        min-width: 140px;
+        text-decoration: none;
+    }
+</style>
+
+<div class="container d-flex justify-content-center align-items-center" style="min-height: 75vh;">
+    <div class="auth-card">
+        
+        <div class="auth-header">
+            <h2>CREATE NEW ACCOUNT</h2>
+        </div>
+        
+        <div class="auth-body">
+            <form method="post">
+                {% csrf_token %}
+                
+                {% for field in form %}
+                    <div class="form-group">
+                        <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                        {{ field }}
+                        
+                        {% if field.errors %}
+                            <div class="text-danger mt-1" style="font-size: 0.8rem; font-weight: 500;">
+                                {{ field.errors.0 }}
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+
+                <div class="d-flex justify-content-center gap-3 mt-4 action-btns">
+                    <button type="submit" class="btn btn-slate">REGISTER</button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-danger-custom text-center">CANCEL</a>
+                </div>
+            </form>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

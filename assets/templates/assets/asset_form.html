@@ -1,0 +1,90 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<style>
+    .card-header-slate { 
+        background-color: #c8d1db;
+        color: #4a5568; 
+    }
+    .form-label-custom { 
+        font-weight: 600; 
+        color: #4a5568; 
+        font-size: 0.85rem; 
+        text-transform: uppercase;
+        margin-bottom: 0.2rem;
+    }
+    .btn-slate { 
+        background-color: #4a5568; 
+        color: white; 
+        border-radius: 25px; 
+    }
+    .btn-slate:hover { 
+        background-color: #2d3748; 
+        color: white; 
+    }
+    .btn-danger-custom {
+        background-color: #d9534f;
+        color: white;
+        border-radius: 25px; 
+    }
+    
+    .card-body input, .card-body select {
+        width: 100%;
+        appearance: none;
+        padding: 0.6rem 1rem;
+        border: 1px solid #ced4da;
+        border-radius: 6px;
+        background-color: #f8f9fa;
+        color: #4a5568;
+    }
+    .card-body input:focus, .card-body select:focus {
+        outline: none;
+        border-color: #4a5568;
+    }
+</style>
+
+<div class="d-flex justify-content-center align-items-center mt-4" style="min-height: 70vh;">
+    
+    <div class="card border-0 shadow-sm w-100" style="max-width: 550px; border-radius: 16px; overflow: hidden;">
+        
+        <div class="card-header-slate text-center py-4">
+            <h2 class="mb-0 fw-bold fs-3">
+                {% if form.instance.pk %}EDIT ASSET{% else %}CREATE NEW ASSET{% endif %}
+            </h2>
+        </div>
+
+        <div class="card-body p-4 p-md-5 bg-white">
+            <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label class="form-label-custom">Name</label>
+                    {{ form.name }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Asset Type</label>
+                    {{ form.asset_type }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Cost</label>
+                    {{ form.cost }}
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label-custom">Assigned To</label>
+                    {{ form.assigned_to }}
+                </div>
+
+                <div class="d-flex justify-content-center gap-3 mt-4">
+                    <button type="submit" class="btn btn-slate px-4 py-2 fw-bold border-0">
+                        {% if form.instance.pk %}UPDATE ASSET{% else %}SAVE ASSET{% endif %}
+                    </button>
+                    <a href="{{ return_url }}" class="btn btn-danger-custom px-4 py-2 fw-bold text-decoration-none">CANCEL</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

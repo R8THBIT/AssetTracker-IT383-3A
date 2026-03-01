@@ -1,0 +1,136 @@
+{% extends "assets/base.html" %}
+{% load history_tags %}
+
+{% block content %}
+<style>
+    .font-family-Poppins {
+        font-family: 'Poppins', sans-serif;
+    }
+    .btn-slate {
+        background-color: #4a5568;
+        color: white;
+        border-radius: 8px;
+    }
+    .btn-slate:hover {
+        background-color: #2d3748;
+        color: white;
+    }
+    .text-slate {
+        color: #4a5568;
+    }
+    
+    .history-card {
+        border-radius: 16px;
+        background-color: #ffffff;
+    }
+    .history-table th {
+        color: #6c757d; 
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-bottom: 2px solid #e9ecef;
+        padding: 1.25rem 1rem;
+        white-space: nowrap; 
+    }
+    .history-table td {
+        padding: 1rem;
+        vertical-align: middle;
+        color: #4a5568;
+    }
+</style>
+
+<div class="container-fluid py-5 font-family-Poppins">
+
+    {% if messages %}
+    <div class="alert alert-success shadow-sm rounded-3 mb-4">
+        {% for message in messages %}
+            {{ message }}
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="d-flex align-items-center flex-wrap gap-3 mb-4">
+        <a href="{{ return_url }}" class="btn btn-slate px-4 py-2 fw-bold text-decoration-none fs-6 shadow-sm">
+            BACK TO ASSETS
+        </a>
+        <h2 class="mb-0 fw-bold text-slate fs-3 text-uppercase">HISTORY FOR: {{ asset.name }}</h2>
+    </div>
+
+    <div class="card history-card border-0 shadow-sm w-100 overflow-hidden">
+        
+        <div class="table-responsive">
+            <table class="table history-table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date Modified</th>
+                        <th>Action</th>
+                        <th>Reason / Notes</th> 
+                        <th>Modified By</th>
+                        <th>Asset Name</th>
+                        <th>Type</th>
+                        <th>Cost</th>
+                        <th>Assigned To</th>
+                        <th>Revert</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for record in history_records %}
+                    <tr>
+                        <td>{{ record.history_date|date:"M d, Y H:i" }}</td>
+                        <td>
+                            {% if record.history_change_reason|is_maintenance %}
+                                <span class="badge bg-info text-dark">Maintenance</span>
+                            {% elif record.history_type == '+' %}
+                                <span class="badge bg-success">Created</span>
+                            {% elif record.history_type == '~' %}
+                                <span class="badge bg-warning text-dark">Updated</span>
+                            {% elif record.history_type == '-' %}
+                                <span class="badge bg-danger">Deleted</span>
+                            {% endif %}
+                        </td>
+                        
+                        <td class="text-muted fst-italic">
+                            {% if record.history_change_reason|is_maintenance %}
+                                {{ record.history_change_reason|get_maint_desc }}
+                            {% else %}
+                                {{ record.history_change_reason|default:"Standard Update" }}
+                            {% endif %}
+                        </td>
+                        
+                        <td class="fw-medium">{{ record.history_user.username|default:"System" }}</td>
+                        <td>{{ record.name }}</td>
+                        <td>{{ record.get_asset_type_display }}</td>
+                        
+                        <td>
+                            {% if record.history_change_reason|is_maintenance %}
+                                <span class="text-danger fw-bold">+${{ record.history_change_reason|get_maint_cost }}</span>
+                            {% else %}
+                                ${{ record.cost }}
+                            {% endif %}
+                        </td>
+                        
+                        <td>{{ record.assigned_to.username|default:"Unassigned" }}</td>
+                        <td>
+                            {% if forloop.counter0 > 0 %} 
+                            <form method="post" action="{% url 'asset-revert' asset.pk record.history_id %}" class="m-0">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-outline-danger fw-bold rounded-pill px-3" onclick="return confirm('Revert to this version?');">
+                                    Rollback Here
+                                </button>
+                            </form>
+                            {% else %}
+                                <span class="badge bg-light text-secondary border px-3 py-2 rounded-pill">Current Version</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="9" class="text-center py-5 text-muted fs-5">No history records found for this asset.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,163 @@
+{% extends "assets/base.html" %}
+
+{% block content %}
+<style>
+    .text-slate { color: #4a5568; }
+    .bg-slate { background-color: #4a5568; }
+    .bg-slate-light { background-color: #b9bec6; }
+    .card-bg { background-color: #f4f5f6; }
+    .btn.bg-slate:hover {
+        background-color: #2d3748; 
+        color: #ffffff;
+    }
+    
+    .form-slate {
+        background-color: #4a5568;
+        color: white;
+        border: none;
+    }
+    .form-slate:focus {
+        background-color: #2d3748;
+        color: white;
+        box-shadow: none;
+    }
+    .form-select.form-slate {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3e%3cpath fill='none' stroke='%23ffffff' stroke-linecap='round' stroke-linejoin='round' stroke-width='2' d='m2 5 6 6 6-6'/%3e%3c/svg%3e");
+    }
+
+    .pagination-pill {
+        background-color: white;
+        color: #4a5568;
+        font-weight: 600;
+        font-size: 1.1rem;
+        border-radius: 8px;
+        padding: 8px 16px;
+        text-decoration: none;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        transition: transform 0.1s;
+    }
+    .pagination-pill:hover:not(.disabled) {
+        transform: translateY(-2px);
+        color: #4a5568;
+    }
+    .pagination-pill.disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+
+    .custom-table {
+        background-color: transparent;
+    }
+    .custom-table th {
+        border-bottom: 2px solid #b9bec6;
+    }
+    .custom-table td {
+        background-color: transparent;
+        border-bottom: 1px solid #d1d5db;
+        padding: 1rem 0.5rem;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="d-flex justify-content-center mt-5">
+    <div class="card card-bg w-100 border-0 shadow-sm p-4 p-md-5" style="max-width: 85%; border-radius: 16px;">
+        
+        <div class="bg-slate-light p-4 rounded-3 d-flex flex-column flex-xl-row justify-content-between align-items-center mb-4 gap-3">
+            
+            <h1 class="text-slate fw-bold m-0 text-uppercase" style="letter-spacing: 1px;">Corporate Assets</h1>
+            
+            <form method="GET" class="d-flex flex-wrap gap-2 m-0 justify-content-center">
+                
+                <input type="text" name="search" class="form-control border-0 px-3" style="width: 220px;" placeholder="Search name or user ..." value="{{ request.GET.search }}">
+                
+                <select name="asset_type" class="form-select form-slate px-3" style="width: 120px;">
+                    <option value="">All types </option>
+                    {% for code, display in asset_types %}
+                        <option value="{{ code }}" {% if request.GET.asset_type == code %}selected{% endif %}>
+                            {{ display }}
+                        </option>
+                    {% endfor %}
+                </select>
+                
+                <button type="submit" class="btn bg-slate text-white px-4 fw-medium">Search</button>
+                <a href="{% url 'asset-list' %}" class="btn bg-slate text-white px-4 fw-medium">Clear</a>
+            </form>
+        </div>
+
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-4">
+            
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{% url 'asset-create' %}" class="btn bg-slate text-white fw-bold fs-5 px-4 py-2 rounded-3 text-uppercase">ADD NEW ASSET</a>
+                <a href="{% url 'export_assets_csv' %}" class="btn bg-slate text-white fw-bold fs-5 px-4 py-2 rounded-3 text-uppercase">EXPORT TO CSV</a>
+            </div>
+
+            <div class="d-flex gap-2 align-items-center">
+                {% if page_obj.has_previous %}
+                    <a href="?page={{ page_obj.previous_page_number }}" class="pagination-pill">Previous</a>
+                {% else %}
+                    <span class="pagination-pill disabled">Previous</span>
+                {% endif %}
+                
+                <span class="pagination-pill">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+
+                {% if page_obj.has_next %}
+                    <a href="?page={{ page_obj.next_page_number }}" class="pagination-pill">Next</a>
+                {% else %}
+                    <span class="pagination-pill disabled">Next</span>
+                {% endif %}
+            </div>
+            
+        </div>
+
+        <div class="table-responsive">
+            <table class="table custom-table mb-0">
+                <thead>
+                    <tr>
+                        <th class="text-slate fs-5 fw-bold border-top-0">Asset Name</th>
+                        <th class="text-slate fs-5 fw-bold border-top-0">Type</th>
+                        <th class="text-slate fs-5 fw-bold border-top-0">Cost</th>
+                        <th class="text-slate fs-5 fw-bold border-top-0">Assigned To</th>
+                        <th class="text-slate fs-5 fw-bold border-top-0">Created At</th>
+                        {% if user.is_manager_or_admin %}
+                            <th class="text-slate fs-5 fw-bold border-top-0">Actions</th>
+                        {% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in assets %}
+                    <tr class="text-slate fw-medium">
+                        <td>{{ asset.name }}</td>
+                        <td>{{ asset.get_asset_type_display }}</td>
+                        <td>${{ asset.cost }}</td>
+                        <td>
+                            {% if asset.assigned_to %}
+                                {{ asset.assigned_to.username }}
+                            {% else %}
+                                <span class="text-danger">Unassigned</span>
+                            {% endif %}
+                        </td>
+                        <td>{{ asset.created_at|date:"M d, Y" }}</td>
+                        
+                        {% if user.is_manager_or_admin %}
+                        <td>
+                            <div class="d-flex gap-1 flex-wrap">
+                                <a href="{% url 'asset-update' asset.pk %}" class="btn btn-outline-secondary btn-sm fw-bold">Edit</a>
+                                <a href="{% url 'asset-delete' asset.pk %}" class="btn btn-outline-danger btn-sm fw-bold">Delete</a>
+                                <a href="{% url 'add_maintenance' %}?asset={{ asset.id }}" class="btn btn-outline-warning btn-sm fw-bold">Maintenance</a>
+                                <a href="{% url 'asset-history' asset.pk %}" class="btn btn-outline-info btn-sm fw-bold">History</a>
+                            </div>
+                        </td>
+                        {% endif %}
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-5 text-muted fs-5">No assets found matching your criteria.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+    </div>
+</div>
+{% endblock %}
